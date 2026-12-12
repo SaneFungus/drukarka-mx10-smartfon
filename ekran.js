@@ -377,6 +377,10 @@ const suwak = (b, k, kluczPola = k) => { const [t, min, max, step] = SUWAKI[k];
 const wyrownaj = b => `<div class="rzad" role="group" aria-label="Wyrównanie">${WYROWNANIE.map(([v, t]) => wcisk(`data-ustaw="align" data-v="${v}"`, t, b.align === v)).join('')}</div>`;
 const przelaczniki = (b, lista) => `<div class="chipy">${lista.map(([k, t]) => wcisk(`data-przelacz="${k}"`, t, b[k])).join('')}</div>`;
 
+function rozmiarMm(b) {                          // przybliżony rozmiar zdjęcia na papierze: 8 kropek = 1 mm
+  const h = rysujBlok(b).h, w = Math.max(8, Math.round(W * b.width / 100));
+  return h ? `Na wydruku ok. ${Math.round(w / 8)} × ${Math.round(h / 8)} mm (szerokość × wysokość)` : '';
+}
 function pokazWyglad() {
   const el = widok('wyglad'), b = blok();
   const przewin = [...el.querySelectorAll('.chipy')].map(c => c.scrollLeft);
@@ -406,6 +410,7 @@ function pokazWyglad() {
       <div class="chipy" role="group" aria-label="Styl zdjęcia">${RASTRY.map(([v, t]) => wcisk(`data-ustaw="dither" data-v="${v}"`, t, b.dither === v)).join('')}</div>
       <div class="chipy" role="group" aria-label="Co stroić">${lista.map(k => wcisk(`data-suwak="${k}"`, SUWAKI[k][0].replace(', %', ''), suwakFoto === k)).join('')}</div>
       ${suwak(b, suwakFoto)}
+      <p class="podp" data-rozmiar-mm>${rozmiarMm(b)}</p>
       ${b.width < 100 ? wyrownaj(b) : ''}
       ${przelaczniki(b, [['mirror','Odbicie lustrzane'],['invert','Negatyw']])}
       <div class="rzad"><button data-domyslne>Przywróć domyślne</button></div>`;
@@ -425,6 +430,7 @@ widok('wyglad').addEventListener('input', e => {
   b[k] = e.target.type === 'range' ? +e.target.value : e.target.value;
   const o = e.target.closest('label').querySelector('[data-o]'); if (o) o.textContent = fmt(b[k]);
   odswiez();
+  const r = widok('wyglad').querySelector('[data-rozmiar-mm]'); if (r) r.textContent = rozmiarMm(b);
 });
 widok('wyglad').addEventListener('change', e => { kluczZmiany = ''; if (e.target.dataset.k === 'width' || e.target.dataset.k === 'size') pokazWyglad(); });
 widok('wyglad').addEventListener('click', e => {
