@@ -52,7 +52,7 @@
       <div class="rzad"><button data-dodaj="qr"><svg><use href="#i-qr"/></svg>Kod QR (link, Wi‑Fi)</button></div>
     </div>
   </main>
-  <button id="zoom" hidden>Powiększ 2×</button>
+  <div id="zoomy" hidden><button id="kalibruj" hidden>Kalibruj</button><button id="skala11" aria-pressed="false" aria-label="Prawdziwy rozmiar papieru">1:1</button><button id="zoom">Powiększ 2×</button></div>
 
   <div id="dol">
     <p id="brak" hidden>Ta przeglądarka nie obsługuje Bluetooth na stronach. Otwórz ten adres w Google Chrome. Podgląd działa, drukowanie nie.</p>
@@ -284,6 +284,17 @@
 <input type="file" id="tw-plik" accept="image/*" hidden>
 
 <script src="rdzen.js"></script>
+<dialog id="kalibracja" aria-labelledby="kal-tytul">
+  <h2 id="kal-tytul">Prawdziwy rozmiar</h2>
+  <p class="podp">Telefon nie wie, jak duży jest jego ekran, więc trzeba mu to pokazać raz. Weź kartę płatniczą (albo inną wielkości dowodu) i połóż ją pionowo na kolorowym pasku, lewym brzegiem równo z lewym brzegiem paska. Karta może wystawać do góry.</p>
+  <div class="kal-pole"><div id="kal-karta"><span>54 mm</span></div></div>
+  <p class="podp">Przesuwaj suwak, aż prawy brzeg paska będzie równo z prawym brzegiem karty.</p>
+  <input type="range" id="kal-suwak" min="3" max="9" step="0.01" aria-label="Szerokość paska">
+  <div class="rzad"><button id="kal-mniej" aria-label="Odrobinę węziej">− węziej</button><button id="kal-wiecej" aria-label="Odrobinę szerzej">szerzej +</button></div>
+  <p class="podp">Zamiast karty możesz przyłożyć linijkę: pasek ma mieć 54 mm.</p>
+  <div class="rzad"><button id="kal-anuluj">Anuluj</button><button id="kal-zapisz" class="glowny">Zapisz</button></div>
+</dialog>
+
 <script src="qr.js"></script>
 <script src="drukarka.js"></script>
 <script src="aparat.js"></script>
