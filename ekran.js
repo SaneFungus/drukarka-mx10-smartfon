@@ -829,7 +829,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
   const parametry = new URLSearchParams(location.search);
   const startAparat = parametry.has('aparat');
   const maUdostepnione = parametry.has('odbierz') || parametry.has('text') || parametry.has('url') || parametry.has('title');
-  if (location.search) history.replaceState(null, '', location.pathname);
+  if (location.search) history.replaceState(null, '', location.pathname + (parametry.has('review') ? `?review=${parametry.get('review')}` : ''));   // ?review zostaje dla trybu uwag
   if (maUdostepnione) await odbierzUdostepnione(parametry);
   else if (startAparat) otworzAparat();
 })();

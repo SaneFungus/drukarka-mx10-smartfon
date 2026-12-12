@@ -302,5 +302,23 @@
 <script src="czesci.js"></script>
 <script src="paski.js"></script>
 <script src="ekran.js"></script>
+<script type="module">
+  /* Tryb uwag (nakładka do uwag dla AI): ukryty, dopóki nie przytrzymasz napisu z wersją w Ustawieniach przez 3 s
+     albo nie otworzysz adresu z ?review=1. Uwagi zostają tylko w tym telefonie. */
+  import { initReviewerOverlay } from './reviewer-overlay.js';
+  initReviewerOverlay({
+    appName: 'MX10 smartfon',
+    appVersion: WERSJA.replace(/^smartfon /, ''),   // nakładka sama dopisuje literę v
+    devices: 'mobile',
+    locale: 'pl',
+    triggerSelector: '#wersja',
+    fabPosition: 'bottom-left',
+    getAppContext: () => ({
+      view: zakladka,
+      modals: [...document.querySelectorAll('dialog[open], [role="dialog"]:not([hidden])')]
+        .map(d => d.id || d.getAttribute('aria-label') || 'dialog')
+    })
+  });
+</script>
 </body>
 </html>
