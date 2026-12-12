@@ -66,7 +66,7 @@ $('cofnij').addEventListener('click', cofnij);
 $('ponow').addEventListener('click', ponow);
 
 /* ======================= PODGLĄD ======================= */
-let zaplanowane = 0, tryb = 'dopasuj';   // tryb podglądu: 'dopasuj', '2x' albo '1:1' (prawdziwy rozmiar)
+let zaplanowane = 0, powieksz = false;
 function odswiez() { if (!zaplanowane) zaplanowane = requestAnimationFrame(() => { zaplanowane = 0; odswiezTeraz(); }); zapisz(); }
 function narysujKropki(c, dok) {                // zwraca liczbę narysowanych linii
   const h = Math.min(dok.h, MAXH);
@@ -87,7 +87,7 @@ function odswiezTeraz() {
   $('dlugosc').textContent = h ? `ok. ${cm(dokument.h)}${ust.copies > 1 ? ` (×${ust.copies})` : ''}` : 'pusto';
   rozmiarPodgladu(); rysujRamke(); stanPrzyciskow();
 }
-/* Prawdziwy rozmiar: rolka ma 57 mm, głowica drukuje 384 kropki po 1/8 mm = 48 mm, po bokach zostaje biały margines.
+/* Prawdziwy rozmiar (w zakładce Wygląd): rolka ma 57 mm, głowica drukuje 384 kropki po 1/8 mm = 48 mm, po bokach zostaje biały margines.
    Ekran telefonu nie zna swojej wielkości w milimetrach, więc pamiętamy pomiar zrobiony kartą (kropki ekranu na 1 mm).
    Zapisane są kropki fizyczne, więc zmiana „rozmiaru wyświetlania” w ustawieniach telefonu nie psuje pomiaru. */
 const PAPIER_MM = 57, DRUK_MM = W / 8, KARTA_MM = 53.98, KLUCZ_SKALI = 'mx10-skala-ekranu';
@@ -96,7 +96,7 @@ function pxNaMm() {                             // punkty CSS na 1 mm; 0 = jeszc
   return f > 0 ? f / (devicePixelRatio || 1) : 0;
 }
 function rozmiarPodgladu() {                    // pełna szerokość; gdy prawie pasuje, całe piksele na kropkę (bez fałszywych wzorów)
-  const t = $('tasma'), mm = tryb === '1:1' ? pxNaMm() : 0;
+  const t = $('tasma'), mm = zakladka === 'wyglad' && !warstwa ? pxNaMm() : 0;   // w Wyglądzie: prawdziwy rozmiar
   if (mm) {
     $('plotno').style.width = `${DRUK_MM * mm}px`;
     $('plotno').style.imageRendering = 'auto';
@@ -107,7 +107,7 @@ function rozmiarPodgladu() {                    // pełna szerokość; gdy prawi
   const dpr = devicePixelRatio || 1, miejsce = Math.min(768, $('stol').clientWidth - 40);
   let n = Math.floor(miejsce * dpr / W), css = miejsce;
   if (n >= 1 && n * W / dpr >= miejsce * 0.85) css = n * W / dpr; else n = 0;
-  if (tryb === '2x') { n = Math.ceil(2 * css * dpr / W); css = n * W / dpr; }
+  if (powieksz) { n = Math.ceil(2 * css * dpr / W); css = n * W / dpr; }
   $('plotno').style.width = `${css}px`;
   $('plotno').style.imageRendering = n ? 'pixelated' : 'auto';
 }
@@ -153,8 +153,8 @@ function ustawWarstwe(w) {
   $('app').inert = modal;
   document.body.classList.toggle('pelny', w === 'pelny');
   $('kadrowanie').hidden = w !== 'kadr';
-  $('zoomy').hidden = w !== 'pelny';
-  if (w !== 'pelny') { tryb = 'dopasuj'; oznaczTryb(); }
+  $('zoom').hidden = w !== 'pelny';
+  if (w !== 'pelny') { powieksz = false; $('zoom').textContent = 'Powiększ 2×'; }
   $('pelny').setAttribute('aria-label', w === 'pelny' ? 'Pokaż narzędzia' : 'Pokaż sam podgląd');
   $('pelny').querySelector('use').setAttribute('href', w === 'pelny' ? '#i-zwin' : '#i-pelny');
   apWarstwa(w); twWarstwa(w); czWarstwa(w); paWarstwa(w);
@@ -175,15 +175,7 @@ if (history.state && history.state.warstwa) history.replaceState(null, '');
 const WSTECZ = { kadr:['zdjecie'], zdjecie:['aparat', 'twarz', 'czesci', 'paski'], twarz:['aparat'], wytnij:['aparat', 'czesci'], czesci:['aparat', 'wytnij'], paski:['aparat'] };
 addEventListener('popstate', e => { wraca = false; const cel = e.state && e.state.warstwa; ustawWarstwe((WSTECZ[warstwa] || []).includes(cel) ? cel : null); });
 $('pelny').addEventListener('click', () => warstwa ? zamknijWarstwe() : otworzWarstwe('pelny'));
-function oznaczTryb() {
-  $('zoom').textContent = tryb === '2x' ? 'Dopasuj' : 'Powiększ 2×';
-  $('skala11').setAttribute('aria-pressed', String(tryb === '1:1'));
-  $('kalibruj').hidden = tryb !== '1:1';
-}
-function ustawTryb(t) { tryb = t; oznaczTryb(); rozmiarPodgladu(); rysujRamke(); }
-$('zoom').addEventListener('click', () => ustawTryb(tryb === '2x' ? 'dopasuj' : '2x'));
-$('skala11').addEventListener('click', () => tryb === '1:1' ? ustawTryb('dopasuj') : pxNaMm() ? ustawTryb('1:1') : otworzKalibracje());
-$('kalibruj').addEventListener('click', otworzKalibracje);
+$('zoom').addEventListener('click', () => { powieksz = !powieksz; $('zoom').textContent = powieksz ? 'Dopasuj' : 'Powiększ 2×'; rozmiarPodgladu(); });
 
 /* Kalibracja kartą: pasek ma szerokość krótszego boku karty (53,98 mm); użytkownik dopasowuje go suwakiem. */
 function kalUstaw(v) {
@@ -197,7 +189,7 @@ $('kal-wiecej').addEventListener('click', () => kalUstaw(+$('kal-suwak').value +
 $('kal-anuluj').addEventListener('click', () => $('kalibracja').close());
 $('kal-zapisz').addEventListener('click', () => {
   try { localStorage.setItem(KLUCZ_SKALI, String(+$('kal-suwak').value * (devicePixelRatio || 1))); } catch {}
-  $('kalibracja').close(); ustawTryb('1:1');
+  $('kalibracja').close(); rozmiarPodgladu(); rysujRamke(); pokazWyglad();
 });
 
 document.addEventListener('keydown', e => {
@@ -230,7 +222,7 @@ function otworzZakladke(n) {
   document.querySelectorAll('[data-zakladka]').forEach(p => p.setAttribute('aria-selected', p.dataset.zakladka === n));
   if (n === 'tresc') pokazTresc();
   if (n === 'wyglad') pokazWyglad();
-  $('panel').scrollTop = 0; rysujRamke();
+  $('panel').scrollTop = 0; rozmiarPodgladu(); rysujRamke();
 }
 document.querySelector('nav').addEventListener('click', e => { const p = e.target.closest('[data-zakladka]'); if (p) otworzZakladke(p.dataset.zakladka); });
 function pokazWszystko() { if (!blok()) wybrany = bloki.length ? bloki[bloki.length - 1].id : null; otworzZakladke(zakladka); odswiez(); }
@@ -421,7 +413,10 @@ function pokazWyglad() {
     w = `<p class="tytul"><span>${esc(nazwaBloku(b))}</span></p>${suwak(b, 'h')}
       <div class="rzad" role="group" aria-label="Linia">${[['none','Brak'],['solid','Ciągła'],['dashed','Przerywana']].map(([v, t]) => wcisk(`data-ustaw="line" data-v="${v}"`, t, b.line === v)).join('')}</div>`;
   }
-  el.innerHTML = w;
+  const kal = pxNaMm()
+    ? '<div class="rzad"><button data-kalibruj>Kalibruj ponownie prawdziwy rozmiar</button></div>'
+    : '<p class="podp">Podgląd może pokazywać wydruk w prawdziwej wielkości. Wystarczy raz zmierzyć ekran kartą.</p><div class="rzad"><button data-kalibruj class="glowny">Ustaw prawdziwy rozmiar</button></div>';
+  el.innerHTML = pxNaMm() ? w + kal : kal + w;
   el.querySelectorAll('.chipy').forEach((c, i) => { c.scrollLeft = przewin[i] || 0; });
 }
 widok('wyglad').addEventListener('input', e => {
@@ -436,6 +431,7 @@ widok('wyglad').addEventListener('click', e => {
   const p = e.target.closest('button'), b = blok(); if (!p || !b) return;
   const d = p.dataset;
   if ('edytujTresc' in d) { skupPoleBloku(b.id); return; }
+  if ('kalibruj' in d) { otworzKalibracje(); return; }
   if (d.suwak) { if (b.type === 'text') suwakTekst = d.suwak; else suwakFoto = d.suwak; }
   else if (d.ustaw) { zapamietaj(); b[d.ustaw] = d.v; if (d.v === 'prog') suwakFoto = 'threshold'; }
   else if (d.przelacz) { zapamietaj(); b[d.przelacz] = !b[d.przelacz]; }

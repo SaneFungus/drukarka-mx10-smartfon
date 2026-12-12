@@ -48,8 +48,7 @@ h1{font-size:16px;font-weight:600;margin:0 auto 0 0;min-width:0;white-space:nowr
 #pusto p{margin:0 0 12px}
 #pusto button{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--tusz)}
 #pusto button.glowny{color:var(--marker-tekst)}
-#zoomy{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:8px}
-#zoomy button:not([aria-pressed=true]){background:var(--panel)}
+#zoom{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));background:var(--panel)}
 #kalibracja{border:none;border-radius:16px 16px 0 0;background:var(--panel);color:var(--tusz);padding:16px 16px calc(12px + env(safe-area-inset-bottom));width:100vw;max-width:100vw;margin:auto 0 0;max-height:100dvh;overflow-y:auto}
 #kalibracja::backdrop{background:rgb(0 0 0 / .45)}
 #kalibracja h2{font-size:18px;margin:0 0 8px}
